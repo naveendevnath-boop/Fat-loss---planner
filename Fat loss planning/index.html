@@ -1,0 +1,894 @@
+ 
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>@fitbiomed — Fat Loss Planner</title>
+
+  <style>
+
+    :root {
+
+      --bg: #0f1419;
+
+      --card: #182028;
+
+      --card-2: #1f2a35;
+
+      --text: #f3f6f9;
+
+      --muted: #9fb0c0;
+
+      --accent: #22c55e;
+
+      --accent-soft: rgba(34, 197, 94, 0.14);
+
+      --warn: #f59e0b;
+
+      --border: #2c3a47;
+
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+
+      margin: 0;
+
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+
+      background: var(--bg);
+
+      color: var(--text);
+
+      line-height: 1.45;
+
+    }
+
+    header {
+
+      position: sticky;
+
+      top: 0;
+
+      z-index: 10;
+
+      background: rgba(15, 20, 25, 0.94);
+
+      backdrop-filter: blur(8px);
+
+      border-bottom: 1px solid var(--border);
+
+      padding: 12px 16px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 12px;
+
+    }
+
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.2px; }
+
+    .brand span { color: var(--accent); }
+
+    .lang-toggle {
+
+      display: flex;
+
+      border: 1px solid var(--border);
+
+      border-radius: 999px;
+
+      overflow: hidden;
+
+      background: var(--card);
+
+    }
+
+    .lang-toggle button {
+
+      border: 0;
+
+      background: transparent;
+
+      color: var(--muted);
+
+      padding: 6px 12px;
+
+      font-weight: 700;
+
+      cursor: pointer;
+
+    }
+
+    .lang-toggle button.active {
+
+      background: var(--accent);
+
+      color: #07130b;
+
+    }
+
+    main { max-width: 720px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+
+    .card {
+
+      background: var(--card);
+
+      border: 1px solid var(--border);
+
+      border-radius: 14px;
+
+      padding: 16px;
+
+    }
+
+    h2 { margin: 0 0 12px; font-size: 1.05rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+    @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
+
+    label { display: grid; gap: 5px; font-size: 0.88rem; color: var(--muted); }
+
+    input, select {
+
+      width: 100%;
+
+      padding: 10px 12px;
+
+      border-radius: 10px;
+
+      border: 1px solid var(--border);
+
+      background: var(--card-2);
+
+      color: var(--text);
+
+      font-size: 0.95rem;
+
+    }
+
+    .ex-row {
+
+      background: var(--card-2);
+
+      border: 1px solid var(--border);
+
+      border-radius: 12px;
+
+      padding: 12px;
+
+      margin-bottom: 10px;
+
+      display: grid;
+
+      gap: 10px;
+
+    }
+
+    .ex-head { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+
+    .ex-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+
+    .note {
+
+      font-size: 0.84rem;
+
+      color: var(--warn);
+
+      background: rgba(245, 158, 11, 0.12);
+
+      border: 1px solid rgba(245, 158, 11, 0.35);
+
+      border-radius: 10px;
+
+      padding: 10px 12px;
+
+      margin-top: 8px;
+
+      display: none;
+
+    }
+
+    details {
+
+      background: var(--card-2);
+
+      border: 1px solid var(--border);
+
+      border-radius: 12px;
+
+      padding: 10px 12px;
+
+      margin-top: 8px;
+
+    }
+
+    summary { cursor: pointer; font-weight: 700; font-size: 0.92rem; }
+
+    .ref-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.86rem; color: var(--muted); display: grid; gap: 5px; }
+
+    .btn {
+
+      width: 100%;
+
+      padding: 12px 14px;
+
+      border-radius: 12px;
+
+      border: 0;
+
+      font-weight: 800;
+
+      font-size: 0.98rem;
+
+      cursor: pointer;
+
+      background: var(--accent);
+
+      color: #07130b;
+
+    }
+
+    .btn-sec {
+
+      margin-top: 10px;
+
+      background: var(--card-2);
+
+      color: var(--text);
+
+      border: 1px solid var(--border);
+
+    }
+
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .kpi {
+
+      background: var(--card-2);
+
+      border: 1px solid var(--border);
+
+      border-radius: 12px;
+
+      padding: 12px;
+
+    }
+
+    .kpi .val { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+
+    .kpi .lbl { font-size: 0.82rem; color: var(--muted); }
+
+    .months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+
+    .month-box {
+
+      background: var(--accent-soft);
+
+      border: 1px solid rgba(34, 197, 94, 0.35);
+
+      border-radius: 10px;
+
+      padding: 10px;
+
+      font-size: 0.85rem;
+
+    }
+
+    .toast {
+
+      position: fixed;
+
+      bottom: 18px;
+
+      left: 50%;
+
+      transform: translateX(-50%);
+
+      background: var(--text);
+
+      color: var(--bg);
+
+      padding: 8px 14px;
+
+      border-radius: 999px;
+
+      font-weight: 700;
+
+      font-size: 0.85rem;
+
+      opacity: 0;
+
+      pointer-events: none;
+
+      transition: opacity 0.2s ease;
+
+    }
+
+    .toast.show { opacity: 1; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 8px 16px 24px; }
+
+  </style>
+
+</head>
+
+<body>
+
+  <header>
+
+    <div class="brand">@fitbiomed <span>Fat Loss</span></div>
+
+    <div class="lang-toggle" role="group" aria-label="Language">
+
+      <button id="btn-en" class="active" onclick="setLang('en')">English</button>
+
+      <button id="btn-hi" onclick="setLang('hi')">हिंदी</button>
+
+    </div>
+
+  </header>
+
+ 
+
+  <main>
+
+    <section class="card">
+
+      <h2 id="t-step1">1. Profile & Daily Routine</h2>
+
+      <div class="grid">
+
+        <label><span id="t-sex">Sex</span>
+
+          <select id="sex">
+
+            <option value="male" id="opt-male">Male</option>
+
+            <option value="female" id="opt-female">Female</option>
+
+          </select>
+
+        </label>
+
+        <label><span id="t-age">Age (years)</span><input id="age" type="number" value="32" min="16" max="90" /></label>
+
+        <label><span id="t-height">Height (cm)</span><input id="height" type="number" value="170" min="120" max="230" /></label>
+
+        <label><span id="t-weight">Current Weight (kg)</span><input id="weight" type="number" value="78" min="35" max="250" /></label>
+
+        <label style="grid-column: 1 / -1;"><span id="t-lifestyle">Daily Routine (NEAT Baseline)</span>
+
+          <select id="lifestyle">
+
+            <option value="1.20" id="opt-desk">Office Worker / Student (Desk)</option>
+
+            <option value="1.30" id="opt-home">Housewife / Home Manager</option>
+
+            <option value="1.45" id="opt-active">Active / Physical Job</option>
+
+          </select>
+
+        </label>
+
+      </div>
+
+    </section>
+
+ 
+
+    <section class="card">
+
+      <h2 id="t-step2">2. Fat Loss Goal</h2>
+
+      <div class="grid">
+
+        <label><span id="t-target">Target Weight (kg)</span><input id="targetWeight" type="number" value="70" min="35" max="240" /></label>
+
+        <label><span id="t-months">Timeframe (months)</span><input id="months" type="number" value="3" min="1" max="12" /></label>
+
+      </div>
+
+    </section>
+
+ 
+
+    <section class="card">
+
+      <h2 id="t-step3">3. Exercise System</h2>
+
+ 
+
+      <div class="ex-row">
+
+        <div class="ex-head"><input type="checkbox" id="lift-on" checked /><span id="t-lift">Gym — Weight Lifting</span></div>
+
+        <div class="ex-inputs">
+
+          <label><span id="t-lift-min">Mins / session</span><input id="lift-min" type="number" value="50" min="10" max="240" /></label>
+
+          <label><span id="t-lift-days">Days / week</span><input id="lift-days" type="number" value="4" min="0" max="7" /></label>
+
+        </div>
+
+        <div id="lift-warn" class="note"></div>
+
+      </div>
+
+ 
+
+      <div class="ex-row">
+
+        <div class="ex-head"><input type="checkbox" id="cycle-on" /><span id="t-cycle">Cardio — Cycling</span></div>
+
+        <div class="ex-inputs">
+
+          <label><span id="t-cycle-min">Mins / session</span><input id="cycle-min" type="number" value="30" min="5" max="180" /></label>
+
+          <label><span id="t-cycle-days">Days / week</span><input id="cycle-days" type="number" value="3" min="0" max="7" /></label>
+
+          <label><span id="t-cycle-int">Intensity</span>
+
+            <select id="cycle-int">
+
+              <option value="6.8" id="opt-mod">Moderate (Zone 2)</option>
+
+              <option value="8.5" id="opt-vig">Vigorous</option>
+
+            </select>
+
+          </label>
+
+        </div>
+
+      </div>
+
+ 
+
+      <div class="ex-row">
+
+        <div class="ex-head"><input type="checkbox" id="run-on" /><span id="t-run">Running (Outdoor / Treadmill)</span></div>
+
+        <div class="ex-inputs">
+
+          <label><span id="t-run-km">Distance (km)</span><input id="run-km" type="number" value="4" step="0.5" min="0.5" max="42" /></label>
+
+          <label><span id="t-run-days">Days / week</span><input id="run-days" type="number" value="3" min="0" max="7" /></label>
+
+        </div>
+
+      </div>
+
+ 
+
+      <div class="ex-row">
+
+        <div class="ex-head"><input type="checkbox" id="steps-on" checked /><span id="t-steps">10,000 Steps Protocol (Net Extra)</span></div>
+
+        <div class="ex-inputs">
+
+          <label><span id="t-steps-val">Target steps / day</span><input id="steps-val" type="number" value="10000" step="500" min="2000" max="25000" /></label>
+
+        </div>
+
+      </div>
+
+ 
+
+      <details>
+
+        <summary id="t-ref-title">Timing & Intensity Reference (How to Do It)</summary>
+
+        <ul class="ref-list" id="t-ref-list"></ul>
+
+      </details>
+
+ 
+
+      <button class="btn" style="margin-top: 12px;" onclick="calculate()" id="btn-calc">Calculate Plan</button>
+
+    </section>
+
+ 
+
+    <section class="card" id="results" style="display:none;">
+
+      <h2 id="t-res">Your Plan</h2>
+
+      <div class="kpis">
+
+        <div class="kpi"><div class="val" id="out-tdee">-</div><div class="lbl" id="lbl-tdee">Maintenance (kcal/day)</div></div>
+
+        <div class="kpi"><div class="val" id="out-target">-</div><div class="lbl" id="lbl-target">Fat Loss Target (kcal/day)</div></div>
+
+        <div class="kpi"><div class="val" id="out-macros">-</div><div class="lbl" id="lbl-macros">Protein / Carbs / Fat</div></div>
+
+        <div class="kpi"><div class="val" id="out-fiber">-</div><div class="lbl" id="lbl-fiber">Fiber Target (g/day)</div></div>
+
+      </div>
+
+      <div id="cap-warn" class="note"></div>
+
+      <div class="months" id="months-grid"></div>
+
+      <button class="btn btn-sec" onclick="copySummary()" id="btn-copy">Copy Summary for Instagram / WhatsApp</button>
+
+    </section>
+
+  </main>
+
+ 
+
+  <footer id="t-disc">Educational estimate only (Mifflin-St Jeor + Compendium METs + ISSN protein guidelines). Not medical advice.</footer>
+
+  <div class="toast" id="toast"></div>
+
+ 
+
+  <script>
+
+    let lang = 'en';
+
+    let lastSummary = '';
+
+ 
+
+    const COPY = {
+
+      en: {
+
+        step1: '1. Profile & Daily Routine', sex: 'Sex', male: 'Male', female: 'Female',
+
+        age: 'Age (years)', height: 'Height (cm)', weight: 'Current Weight (kg)',
+
+        lifestyle: 'Daily Routine (NEAT Baseline)',
+
+        desk: 'Office Worker / Student (Desk)', home: 'Housewife / Home Manager', active: 'Active / Physical Job',
+
+        step2: '2. Fat Loss Goal', target: 'Target Weight (kg)', months: 'Timeframe (months)',
+
+        step3: '3. Exercise System', lift: 'Gym — Weight Lifting', liftMin: 'Mins / session', liftDays: 'Days / week',
+
+        liftWarn: 'Sessions over 120 mins rarely add better fat loss—prioritize recovery, sleep, and progressive overload.',
+
+        cycle: 'Cardio — Cycling', cycleMin: 'Mins / session', cycleDays: 'Days / week', cycleInt: 'Intensity',
+
+        mod: 'Moderate (Zone 2)', vig: 'Vigorous',
+
+        run: 'Running (Outdoor / Treadmill)', runKm: 'Distance (km)', runDays: 'Days / week',
+
+        steps: '10,000 Steps Protocol (Net Extra)', stepsVal: 'Target steps / day',
+
+        refTitle: 'Timing & Intensity Reference (How to Do It)',
+
+        refs: [
+
+          'Weight Lifting: 45–75 min, 3–5x/week. Leave 1–3 reps in reserve.',
+
+          'Cycling: 20–45 min, 2–5x/week. Conversational pace for Zone 2.',
+
+          'Running: 3–8 km, 2–4x/week. Increase weekly distance gradually.',
+
+          '10,000 Steps: Split into 10–15 min walks (especially after meals). Baseline job steps are subtracted.',
+
+          'Order: Weights first → Cardio second (or on separate days).'
+
+        ],
+
+        calc: 'Calculate Plan', res: 'Your Plan', tdee: 'Maintenance (kcal/day)',
+
+        targetLbl: 'Fat Loss Target (kcal/day)', macros: 'Protein / Carbs / Fat', fiber: 'Fiber Target (g/day)',
+
+        capWarn: 'Timeline was too aggressive; capped deficit safely to protect muscle.',
+
+        copy: 'Copy Summary for Instagram / WhatsApp', copied: 'Copied!',
+
+        mPrefix: 'Month',
+
+        disc: 'Educational estimate only (Mifflin-St Jeor + Compendium METs + ISSN protein guidelines). Not medical advice.'
+
+      },
+
+      hi: {
+
+        step1: '1. प्रोफ़ाइल और रोज़ की दिनचर्या', sex: 'लिंग', male: 'पुरुष', female: 'महिला',
+
+        age: 'उम्र (साल)', height: 'लंबाई (cm)', weight: 'वर्तमान वज़न (kg)',
+
+        lifestyle: 'रोज़ का काम (NEAT बेसलाइन)',
+
+        desk: 'ऑफिस वर्कर / स्टूडेंट (बैठने का काम)', home: 'गृहिणी / होम मैनेजर', active: 'एक्टिव / शारीरिक काम',
+
+        step2: '2. फैट लॉस लक्ष्य', target: 'टारगेट वज़न (kg)', months: 'समय (महीने)',
+
+        step3: '3. एक्सरसाइज़ सिस्टम', lift: 'जिम — वेट लिफ्टिंग', liftMin: 'मिनट / सेशन', liftDays: 'दिन / हफ़्ता',
+
+        liftWarn: '120 मिनट से ज़्यादा वेट ट्रेनिंग से अतिरिक्त फ़ायदा कम मिलता है—रिकवरी और नींद पर ध्यान दें।',
+
+        cycle: 'कार्डियो — साइकिलिंग', cycleMin: 'मिनट / सेशन', cycleDays: 'दिन / हफ़्ता', cycleInt: 'तीव्रता',
+
+        mod: 'मध्यम (ज़ोन 2)', vig: 'तेज़ (Vigorous)',
+
+        run: 'रनिंग (बाहर / ट्रेडमिल)', runKm: 'दूरी (km)', runDays: 'दिन / हफ़्ता',
+
+        steps: '10,000 स्टेप्स प्रोटोकॉल (अतिरिक्त)', stepsVal: 'लक्ष्य स्टेप्स / दिन',
+
+        refTitle: 'समय और तीव्रता गाइड (कैसे करें)',
+
+        refs: [
+
+          'वेट लिफ्टिंग: 45–75 मिनट, हफ़्ते में 3–5 दिन। 1–3 रेप्स की गुंजाइश रखें।',
+
+          'साइकिलिंग: 20–45 मिनट, हफ़्ते में 2–5 दिन। ज़ोन 2 में हल्की बातचीत संभव हो।',
+
+          'रनिंग: 3–8 किमी, हफ़्ते में 2–4 दिन। दूरी धीरे-धीरे बढ़ाएं।',
+
+          '10,000 स्टेप्स: खाने के बाद 10–15 मिनट की वॉक में बांटें। काम के बेसलाइन स्टेप्स घटाए जाते हैं।',
+
+          'क्रम: पहले वेट्स → फिर कार्डियो (या अलग दिन करें)।'
+
+        ],
+
+        calc: 'प्लान निकालें', res: 'आपका प्लान', tdee: 'मेंटेनेंस (kcal/दिन)',
+
+        targetLbl: 'फैट लॉस लक्ष्य (kcal/दिन)', macros: 'प्रोटीन / कार्ब्स / फैट', fiber: 'फाइबर लक्ष्य (g/दिन)',
+
+        capWarn: 'समय बहुत कम था; मसल बचाने के लिए डेफिसिट को सुरक्षित सीमा में रखा गया है।',
+
+        copy: 'इंस्टाग्राम / WhatsApp के लिए कॉपी करें', copied: 'कॉपी हो गया!',
+
+        mPrefix: 'महीना',
+
+        disc: 'केवल शैक्षणिक अनुमान (Mifflin-St Jeor, METs व ISSN गाइडलाइन पर आधारित)। चिकित्सीय सलाह नहीं।'
+
+      }
+
+    };
+
+ 
+
+    function setLang(next) {
+
+      lang = next;
+
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      document.getElementById('btn-hi').classList.toggle('active', lang === 'hi');
+
+      const t = COPY[lang];
+
+      const map = {
+
+        't-step1': t.step1, 'opt-male': t.male, 'opt-female': t.female, 't-sex': t.sex,
+
+        't-age': t.age, 't-height': t.height, 't-weight': t.weight, 't-lifestyle': t.lifestyle,
+
+        'opt-desk': t.desk, 'opt-home': t.home, 'opt-active': t.active, 't-step2': t.step2,
+
+        't-target': t.target, 't-months': t.months, 't-step3': t.step3, 't-lift': t.lift,
+
+        't-lift-min': t.liftMin, 't-lift-days': t.liftDays, 'lift-warn': t.liftWarn,
+
+        't-cycle': t.cycle, 't-cycle-min': t.cycleMin, 't-cycle-days': t.cycleDays,
+
+        't-cycle-int': t.cycleInt, 'opt-mod': t.mod, 'opt-vig': t.vig, 't-run': t.run,
+
+        't-run-km': t.runKm, 't-run-days': t.runDays, 't-steps': t.steps, 't-steps-val': t.stepsVal,
+
+        't-ref-title': t.refTitle, 'btn-calc': t.calc, 't-res': t.res, 'lbl-tdee': t.tdee,
+
+        'lbl-target': t.targetLbl, 'lbl-macros': t.macros, 'lbl-fiber': t.fiber,
+
+        'cap-warn': t.capWarn, 'btn-copy': t.copy, 't-disc': t.disc
+
+      };
+
+      for (const [id, val] of Object.entries(map)) {
+
+        const el = document.getElementById(id);
+
+        if (el) el.textContent = val;
+
+      }
+
+      document.getElementById('t-ref-list').innerHTML = t.refs.map(r => `<li>${r}</li>`).join('');
+
+      if (document.getElementById('results').style.display !== 'none') calculate();
+
+    }
+
+ 
+
+    function calcTDEE(weight, height, age, sex, mult, ex) {
+
+      const bmr = (10 weight) + (6.25 height) - (5 * age) + (sex === 'male' ? 5 : -161);
+
+      const base = bmr * mult;
+
+      let weeklyBurn = 0;
+
+      if (ex.liftOn) weeklyBurn += (4.5 - 1) weight (ex.liftMin / 60) * ex.liftDays;
+
+      if (ex.cycleOn) weeklyBurn += (ex.cycleMet - 1) weight (ex.cycleMin / 60) * ex.cycleDays;
+
+      if (ex.runOn) weeklyBurn += 0.95 weight ex.runKm * ex.runDays;
+
+      let stepBurn = 0;
+
+      if (ex.stepsOn) {
+
+        const baselineSteps = mult >= 1.4 ? 7000 : mult >= 1.28 ? 5500 : 4000;
+
+        const extra = Math.max(0, ex.stepsVal - baselineSteps);
+
+        stepBurn = extra (0.04 (weight / 70));
+
+      }
+
+      return Math.round(base + (weeklyBurn / 7) + stepBurn);
+
+    }
+
+ 
+
+    function calculate() {
+
+      const sex = document.getElementById('sex').value;
+
+      const age = +document.getElementById('age').value || 30;
+
+      const height = +document.getElementById('height').value || 170;
+
+      const weight = +document.getElementById('weight').value || 75;
+
+      const mult = +document.getElementById('lifestyle').value || 1.2;
+
+      const targetWeight = Math.min(weight, +document.getElementById('targetWeight').value || weight);
+
+      const months = Math.max(1, Math.min(12, +document.getElementById('months').value || 3));
+
+ 
+
+      const ex = {
+
+        liftOn: document.getElementById('lift-on').checked,
+
+        liftMin: +document.getElementById('lift-min').value || 0,
+
+        liftDays: +document.getElementById('lift-days').value || 0,
+
+        cycleOn: document.getElementById('cycle-on').checked,
+
+        cycleMin: +document.getElementById('cycle-min').value || 0,
+
+        cycleDays: +document.getElementById('cycle-days').value || 0,
+
+        cycleMet: +document.getElementById('cycle-int').value || 6.8,
+
+        runOn: document.getElementById('run-on').checked,
+
+        runKm: +document.getElementById('run-km').value || 0,
+
+        runDays: +document.getElementById('run-days').value || 0,
+
+        stepsOn: document.getElementById('steps-on').checked,
+
+        stepsVal: +document.getElementById('steps-val').value || 0
+
+      };
+
+ 
+
+      document.getElementById('lift-warn').style.display = (ex.liftOn && ex.liftMin > 120) ? 'block' : 'none';
+
+ 
+
+      const tdee = calcTDEE(weight, height, age, sex, mult, ex);
+
+      const kgLoss = Math.max(0, weight - targetWeight);
+
+      const reqDef = (kgLoss 7700) / (months 30);
+
+      const maxDef = tdee * 0.25;
+
+      const capped = reqDef > maxDef;
+
+      document.getElementById('cap-warn').style.display = capped ? 'block' : 'none';
+
+ 
+
+      const floor = sex === 'male' ? 1500 : 1200;
+
+      const targetCal = Math.max(floor, Math.round(tdee - Math.min(reqDef, maxDef)));
+
+ 
+
+      const bmi = weight / Math.pow(height / 100, 2);
+
+      const pBase = bmi > 30 ? targetWeight : weight;
+
+      const protein = Math.round(pBase * (ex.liftOn ? 1.8 : 1.6));
+
+      const fat = Math.max(Math.round((targetCal 0.25) / 9), Math.round(pBase 0.6));
+
+      const carbs = Math.max(0, Math.round((targetCal - protein 4 - fat 9) / 4));
+
+      const fiber = Math.round((targetCal / 1000) * 14);
+
+ 
+
+      document.getElementById('out-tdee').textContent = tdee;
+
+      document.getElementById('out-target').textContent = targetCal;
+
+      document.getElementById('out-macros').textContent = `${protein}g / ${carbs}g / ${fat}g`;
+
+      document.getElementById('out-fiber').textContent = `${fiber}g`;
+
+ 
+
+      const t = COPY[lang];
+
+      const monthlyLoss = kgLoss / months;
+
+      const boxes = [0, 1, 2].map(i => {
+
+        const estW = Math.max(targetWeight, weight - monthlyLoss * i);
+
+        const estTdee = calcTDEE(estW, height, age, sex, mult, ex);
+
+        const estCal = Math.max(floor, Math.round(estTdee - Math.min(reqDef, maxDef)));
+
+        return `<div class="month-box"><strong>${t.mPrefix} ${i + 1}</strong><br>~${estW.toFixed(1)} kg<br>${estCal} kcal</div>`;
+
+      });
+
+      document.getElementById('months-grid').innerHTML = boxes.join('');
+
+      document.getElementById('results').style.display = 'block';
+
+ 
+
+      lastSummary = `@fitbiomed Fat Loss Plan: ${targetCal} kcal | P ${protein}g | C ${carbs}g | F ${fat}g | Fiber ${fiber}g`;
+
+    }
+
+ 
+
+    function copySummary() {
+
+      if (!lastSummary) return;
+
+      navigator.clipboard?.writeText(lastSummary);
+
+      const toast = document.getElementById('toast');
+
+      toast.textContent = COPY[lang].copied;
+
+      toast.classList.add('show');
+
+      setTimeout(() => toast.classList.remove('show'), 1800);
+
+    }
+
+ 
+
+    setLang('en');
+
+  </script>
+
+</body>
+
+</html>
